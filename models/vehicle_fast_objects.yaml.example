@@ -1,0 +1,18 @@
+# Copy to a real dataset as dataset.yaml after collecting and labeling frames.
+# Every image needs a matching YOLO label file in labels/train or labels/val.
+path: .
+train: images/train
+val: images/val
+
+# Focus the first mobile-camera training run on moving road hazards.
+names:
+  0: car
+  1: bus
+  2: truck
+  3: motorcycle
+  4: bicycle
+  5: e-scooter
+  6: auto-rickshaw
+  7: pedestrian
+  8: cyclist
+  9: train

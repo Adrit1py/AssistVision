@@ -20,7 +20,7 @@ import cv2
 import numpy as np
 
 from .camera_interface import BaseCamera
-from config import CAMERA_WIDTH, CAMERA_HEIGHT
+from config import CAMERA_WIDTH, CAMERA_HEIGHT, TARGET_FPS
 
 logger = logging.getLogger("VisionAssist.Input")
 
@@ -132,6 +132,9 @@ class PhoneStreamCamera(BaseCamera):
             cap = cv2.VideoCapture(self.stream_url)
             # Set buffer size to 1 to minimize internal OpenCV queueing
             cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+            cap.set(cv2.CAP_PROP_FRAME_WIDTH, CAMERA_WIDTH)
+            cap.set(cv2.CAP_PROP_FRAME_HEIGHT, CAMERA_HEIGHT)
+            cap.set(cv2.CAP_PROP_FPS, TARGET_FPS)
 
             if cap.isOpened():
                 ret, test_frame = cap.read()

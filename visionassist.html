@@ -25,6 +25,7 @@
   }
   *{box-sizing:border-box;}
   html{scroll-behavior:smooth;}
+  :focus-visible{outline:2px solid var(--med);outline-offset:3px;}
   body{
     margin:0;
     background:var(--bg);
@@ -66,7 +67,16 @@
   .navlinks{display:flex; gap:28px; font-size:13.5px; color:var(--text-dim);}
   .navlinks a{text-decoration:none; transition:color .15s;}
   .navlinks a:hover{color:var(--text);}
+  .menu-toggle{display:none;}
+  .mobile-nav{display:none;}
   @media (max-width:720px){ .navlinks{display:none;} }
+  @media (max-width:720px){
+    .menu-toggle{display:inline-flex;padding:9px 12px;font-size:12px;}
+    .desktop-github{display:none;}
+    .mobile-nav{padding:0 20px 16px;}
+    .mobile-nav.open{display:grid;gap:8px;}
+    .mobile-nav a{padding:8px 0;color:var(--text-dim);font-size:14px;text-decoration:none;border-bottom:1px solid var(--line);}
+  }
 
   /* ---------- hero ---------- */
   header.hero{
@@ -100,6 +110,34 @@
     align-items:end;
   }
   @media (max-width:860px){ .hero-grid{grid-template-columns:1fr; gap:40px;} }
+
+  .hero-visual{
+    position:relative;
+    min-height:420px;
+  }
+  .hero-image{
+    display:block;
+    width:100%;
+    aspect-ratio:4 / 3;
+    object-fit:cover;
+    border:1px solid var(--line-strong);
+    border-radius:8px;
+    box-shadow:0 18px 50px rgba(0,0,0,.28);
+  }
+  .hero-visual::after{content:'LIVE SPATIAL CONTEXT';position:absolute;top:16px;left:16px;padding:6px 9px;border:1px solid rgba(237,239,242,.28);border-radius:4px;background:rgba(12,15,18,.62);color:var(--text);font-family:var(--mono);font-size:10px;letter-spacing:.08em;}
+  .hero-visual .readout{
+    position:absolute;
+    right:20px;
+    bottom:20px;
+    left:20px;
+    min-height:132px;
+    background:rgba(18,22,27,.92);
+    backdrop-filter:blur(10px);
+  }
+  @media (max-width:860px){
+    .hero-visual{min-height:0;}
+    .hero-visual .readout{position:relative;right:auto;bottom:auto;left:auto;margin:16px 0 0;}
+  }
 
   .cta-row{display:flex; gap:12px; flex-wrap:wrap;}
   .btn{
@@ -396,6 +434,17 @@
   .camera-panel video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#080a0c;}
   .camera-panel canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
   .live-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;}
+  .live-mode-strip,.sample-scenes,.live-metrics{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .live-mode-strip{margin:16px 0 0;padding-top:16px;border-top:1px solid var(--line);}
+  .live-mode-strip .btn{padding:8px 11px;font-size:12px;}
+  .live-mode-strip .btn.active{background:var(--med);border-color:var(--med);color:var(--bg);}
+  .sample-scenes{margin-top:12px;}
+  .sample-scenes-label{width:100%;font-family:var(--mono);font-size:11px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.06em;}
+  .sample-scenes .btn{padding:7px 10px;font-size:11px;}
+  .live-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 2px;}
+  .live-metric{padding:10px;border:1px solid var(--line);background:rgba(255,255,255,.018);border-radius:5px;}
+  .live-metric-label{display:block;font-family:var(--mono);font-size:10px;color:var(--text-faint);text-transform:uppercase;}
+  .live-metric-value{display:block;margin-top:3px;font-family:var(--mono);font-size:13px;color:var(--text);}
   .live-status{font-family:var(--mono);font-size:12px;color:var(--text-dim);}
   .live-status strong{color:var(--low);}
   .detections{min-height:220px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px 22px;}
@@ -403,6 +452,7 @@
   .detection-row:last-child{border-bottom:0;}
   .detection-name{color:var(--text);font-weight:600;}
   .detection-meta{color:var(--text-dim);text-align:right;}
+  .detection-reason{display:block;margin-top:4px;color:var(--text-faint);font-size:10px;}
   .model-warning{color:var(--med);font-family:var(--mono);font-size:12px;margin-top:12px;}
   .tts-heading{display:flex;justify-content:space-between;align-items:center;margin-top:24px;padding-top:18px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.06em;}
   .tts-log{max-height:260px;overflow:auto;margin-top:10px;}
@@ -412,6 +462,9 @@
   .tts-meta{display:flex;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:10px;margin-bottom:5px;color:var(--text-faint);}
   .tts-message.high .tts-severity{color:var(--high);}.tts-message.medium .tts-severity{color:var(--med);}.tts-message.low .tts-severity{color:var(--low);}
   .tts-text{font-size:13px;line-height:1.45;color:var(--text);}
+  .replay-btn{margin-top:10px;padding:8px 11px;font-size:11px;}
+  @media (max-width:560px){.live-metrics{grid-template-columns:1fr;}.hero-visual .readout{margin-left:10px;margin-right:10px;}}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}.rec-dot,.readout-text{animation:none;transition:none;}}
 </style>
 </head>
 <body>
@@ -428,7 +481,11 @@
       <a href="#run">Run it</a>
       <a href="#team">Team</a>
     </div>
-    <a class="btn" href="https://github.com/abhinavv27/VisonAssist" target="_blank" rel="noopener">GitHub</a>
+    <a class="btn desktop-github" href="https://github.com/abhinavv27/VisonAssist" target="_blank" rel="noopener">GitHub</a>
+    <button class="btn menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav">Menu</button>
+  </div>
+  <div class="mobile-nav" id="mobile-nav">
+    <a href="#innovation">Approach</a><a href="#impact">Impact</a><a href="#live">Live test</a><a href="#architecture">Architecture</a><a href="#modes">Modes</a><a href="#run">Run it</a><a href="#team">Team</a>
   </div>
 </nav>
 
@@ -444,9 +501,12 @@
           <a class="btn" href="#innovation">See how it decides</a>
         </div>
       </div>
-      <div class="readout">
-        <div class="readout-label"><span><span class="rec-dot"></span>spoken output</span><span>offline TTS</span></div>
-        <div class="readout-text" id="readout">Stairs ahead, approximately 2 metres away.</div>
+      <div class="hero-visual">
+        <img class="hero-image" src="/hero-image.png" alt="A person using VisionAssist to navigate a landscaped walkway">
+        <div class="readout">
+          <div class="readout-label"><span><span class="rec-dot"></span>spoken output</span><span>offline TTS</span></div>
+          <div class="readout-text" id="readout">Stairs ahead, approximately 2 metres away.</div>
+        </div>
       </div>
     </div>
   </div>
@@ -467,11 +527,30 @@
         <div class="live-controls">
           <button class="btn primary" id="start-camera" type="button">Start camera</button>
           <button class="btn" id="stop-camera" type="button" disabled>Stop</button>
+          <button class="btn replay-btn" id="replay-speech" type="button" disabled>Replay spoken alert</button>
           <span class="live-status" id="live-status">Checking local Python server...</span>
+        </div>
+        <div class="live-mode-strip" aria-label="Live test modes">
+          <button class="btn" data-live-mode="quick_look" type="button">Quick look</button>
+          <button class="btn active" data-live-mode="obstacle" type="button">Obstacle</button>
+          <button class="btn" data-live-mode="read" type="button">Read</button>
+          <button class="btn" data-live-mode="ask" type="button">Ask</button>
+          <button class="btn" data-live-mode="safety_alert" type="button">Safety</button>
+        </div>
+        <div class="sample-scenes">
+          <span class="sample-scenes-label">Test without camera</span>
+          <button class="btn" data-sample="corridor_stairs.png" type="button">Stairs</button>
+          <button class="btn" data-sample="critical_obstacle.png" type="button">Obstacle</button>
+          <button class="btn" data-sample="room_sign_lab.png" type="button">Room sign</button>
         </div>
       </div>
       <div class="detections">
         <div class="readout-label"><span>latest inference</span><span id="latency">--</span></div>
+        <div class="live-metrics" aria-label="Live system status">
+          <div class="live-metric"><span class="live-metric-label">Model</span><span class="live-metric-value" id="metric-model">--</span></div>
+          <div class="live-metric"><span class="live-metric-label">Source</span><span class="live-metric-value" id="metric-source">Idle</span></div>
+          <div class="live-metric"><span class="live-metric-label">Objects</span><span class="live-metric-value" id="metric-objects">0</span></div>
+        </div>
         <div id="detections-list" class="live-status" style="margin-top:18px;">No frame sent yet.</div>
         <div id="model-warning" class="model-warning"></div>
         <div class="tts-heading"><span>spoken alerts</span><span id="tts-count">0 messages</span></div>
@@ -766,6 +845,17 @@ py app.py --mock        <span class="comment"># no webcam? runs on a simulated f
     });
   });
 
+  const menuToggle = document.getElementById('menu-toggle');
+  const mobileNav = document.getElementById('mobile-nav');
+  menuToggle.addEventListener('click', () => {
+    const isOpen = mobileNav.classList.toggle('open');
+    menuToggle.setAttribute('aria-expanded', String(isOpen));
+  });
+  mobileNav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+    mobileNav.classList.remove('open');
+    menuToggle.setAttribute('aria-expanded', 'false');
+  }));
+
   // Pattern A bridge: keep camera access in the browser and inference in Python.
   const camera = document.getElementById('camera');
   const capture = document.getElementById('capture');
@@ -779,25 +869,34 @@ py app.py --mock        <span class="comment"># no webcam? runs on a simulated f
   const latency = document.getElementById('latency');
   const ttsLog = document.getElementById('tts-log');
   const ttsCount = document.getElementById('tts-count');
+  const replaySpeech = document.getElementById('replay-speech');
+  const metricModel = document.getElementById('metric-model');
+  const metricSource = document.getElementById('metric-source');
+  const metricObjects = document.getElementById('metric-objects');
   const modeCards = [...document.querySelectorAll('.mode[data-mode]')];
+  const liveModeButtons = [...document.querySelectorAll('[data-live-mode]')];
+  const sampleButtons = [...document.querySelectorAll('[data-sample]')];
   let cameraStream = null;
   let inferenceTimer = null;
   let inferenceBusy = false;
   let lastSpokenText = '';
   let ttsMessages = 0;
   let selectedMode = 'obstacle';
+  let lastSpeechText = '';
 
   function selectMode(mode) {
     const card = modeCards.find(item => item.dataset.mode === mode);
     if (!card) return;
     selectedMode = mode;
     modeCards.forEach(item => item.classList.toggle('active', item === card));
+    liveModeButtons.forEach(item => item.classList.toggle('active', item.dataset.liveMode === mode));
     liveStatus.textContent = `Mode ${card.dataset.key} active · ${card.querySelector('h3').textContent.replace(/^\S+\s/, '')}`;
   }
 
   modeCards.forEach(card => {
     card.addEventListener('click', () => selectMode(card.dataset.mode));
   });
+  liveModeButtons.forEach(button => button.addEventListener('click', () => selectMode(button.dataset.liveMode)));
   window.addEventListener('keydown', event => {
     if (event.target.matches('input, textarea, select')) return;
     const card = modeCards.find(item => item.dataset.key === event.key);
@@ -810,6 +909,8 @@ py app.py --mock        <span class="comment"># no webcam? runs on a simulated f
 
   function addTtsMessage(text, severity, objectName) {
     if (!text) return;
+    lastSpeechText = text;
+    replaySpeech.disabled = false;
     ttsMessages += 1;
     const level = ['HIGH', 'MEDIUM', 'LOW'].includes(severity) ? severity.toLowerCase() : 'low';
     const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', second: '2-digit'});
@@ -857,21 +958,31 @@ py app.py --mock        <span class="comment"># no webcam? runs on a simulated f
   }
 
   function showDetections(items) {
+    metricObjects.textContent = String(items.length);
     if (!items.length) {
       detectionsList.textContent = 'No objects detected in the latest frame.';
       return;
     }
     detectionsList.innerHTML = items.map(item => `
       <div class="detection-row">
-        <span class="detection-name">${item.object}</span>
-        <span class="detection-meta">${Math.round(item.confidence * 100)}% · [${item.bbox.join(', ')}]</span>
+        <span><span class="detection-name">${item.object}</span><span class="detection-reason">${riskReason(item)}</span></span>
+        <span class="detection-meta">${Math.round(item.confidence * 100)}% · risk ${Math.round(item.risk_score || 0)}</span>
       </div>`).join('');
+  }
+
+  function riskReason(item) {
+    const parts = [];
+    if (item.priority === 'HIGH' || item.risk_score >= 65) parts.push('priority alert');
+    if (item.distance <= 1.2) parts.push('close proximity');
+    if (item.position) parts.push(item.position);
+    return parts.length ? `Why prioritized: ${parts.join(' + ')}` : 'Low-risk context item';
   }
 
   async function checkServer() {
     try {
       const response = await fetch('/api/health');
       const health = await response.json();
+      metricModel.textContent = health.model_live ? 'YOLO live' : 'Fallback';
       liveStatus.innerHTML = health.model_live
         ? '<strong>Python server connected · YOLO live</strong>'
         : '<strong style="color:var(--med)">Python server connected · fallback detector</strong>';
@@ -901,6 +1012,7 @@ py app.py --mock        <span class="comment"># no webcam? runs on a simulated f
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'inference failed');
       latency.textContent = `${Math.round(performance.now() - started)} ms`;
+      metricSource.textContent = 'Camera';
       drawHazardBoxes(result.context_items || [], result.width, result.height);
       showDetections(result.context_items || []);
       addTtsMessage(result.speech_text, result.speech_severity, result.speech_object);
@@ -911,6 +1023,39 @@ py app.py --mock        <span class="comment"># no webcam? runs on a simulated f
       inferenceBusy = false;
     }
   }
+
+  async function sendSample(filename) {
+    const image = new Image();
+    image.src = `/media/${filename}`;
+    await image.decode();
+    capture.width = image.naturalWidth;
+    capture.height = image.naturalHeight;
+    capture.getContext('2d').drawImage(image, 0, 0);
+    const started = performance.now();
+    try {
+      const response = await fetch('/api/detect', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({image: capture.toDataURL('image/jpeg', 0.88), mode: selectedMode})
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'sample inference failed');
+      latency.textContent = `${Math.round(performance.now() - started)} ms`;
+      metricSource.textContent = 'Sample';
+      drawHazardBoxes(result.context_items || [], result.width, result.height);
+      showDetections(result.context_items || []);
+      addTtsMessage(result.speech_text, result.speech_severity, result.speech_object);
+      speakHazard(result.speech_text);
+    } catch (error) {
+      liveStatus.textContent = `Sample error: ${error.message}`;
+    }
+  }
+
+  sampleButtons.forEach(button => button.addEventListener('click', () => sendSample(button.dataset.sample)));
+  replaySpeech.addEventListener('click', () => {
+    if (!lastSpeechText || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance(lastSpeechText));
+  });
 
   startCamera.addEventListener('click', async () => {
     try {

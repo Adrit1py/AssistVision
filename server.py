@@ -27,11 +27,23 @@ from intelligence.response_generator import ResponseGenerator
 logger = logging.getLogger("VisionAssist.WebServer")
 PROJECT_ROOT = Path(__file__).resolve().parent
 WEB_PAGE = PROJECT_ROOT / "visionassist.html"
+HERO_IMAGE = PROJECT_ROOT / "Gemini_Generated_Image_1dze4l1dze4l1dze.png"
 MEDIA_DIR = PROJECT_ROOT / "tests" / "test_scenes"
 MEDIA_FILES = {
     "corridor_stairs.png",
     "room_sign_lab.png",
     "critical_obstacle.png",
+    "classroom_chair.png",
+    "stairs_ahead.png",
+    "sign_clean.png",
+    "sign_glare_lowlight.png",
+    "person_passing.png",
+    "doorway_right.png",
+    "close_obstacle.png",
+    "clear_hallway.png",
+    "chair_center.png",
+    "car_approaching.png",
+    "bottle_distractor.png",
 }
 MAX_FRAME_BYTES = 8 * 1024 * 1024
 
@@ -84,6 +96,19 @@ class VisionAssistHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         if self.path == "/api/health":
             self._send_json(200, {"ok": True, "model_live": self.detector.is_live})
+            return
+        if self.path == "/hero-image.png":
+            try:
+                body = HERO_IMAGE.read_bytes()
+            except OSError:
+                self._send_json(404, {"error": "hero image not found"})
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "public, max-age=3600")
+            self.end_headers()
+            self.wfile.write(body)
             return
         if self.path.startswith("/media/"):
             media_name = self.path.removeprefix("/media/")
