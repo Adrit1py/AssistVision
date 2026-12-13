@@ -27,7 +27,7 @@ Assistive computer-vision prototypes frequently fail because of two critical ant
 To demonstrate a credible, realistic wearable assistant during the 24-hour hackathon:
 1. **Smartphone (Wearable Sensor & Audio Client)**: Mounted on the user (chest mount, shirt pocket, or lanyard). Its camera captures the user's field of view and streams video over a low-latency local Wi-Fi / hotspot connection. Its speaker or connected Bluetooth/wired earphones play the prioritized audio guidance directly into the user's ears.
 2. **Adrit's Laptop (Heavy Processing Unit / Edge Compute Node)**: Sits stationary or in a backpack on the local network. Hosts all compute-heavy models (YOLOv8n, EasyOCR, depth estimation, PyTorch) and runs the **Context, Risk, and Priority Engines**. It receives the phone's camera frames, processes them in milliseconds, generates the single prioritized instruction, synthesizes TTS audio, and streams the sound back to the phone.
-3. **Observer / Judge Dashboard (Abhinav & Dipayan's Screen)**: Displays the live 3-panel Streamlit dashboard so judges and observers can watch what the phone camera sees, how objects are classified, the risk score calculation, and the exact audio beamed to the phone.
+3. **Observer / Judge Dashboard (Observer Screen)**: Displays the live 3-panel Streamlit dashboard so judges and observers can watch what the phone camera sees, how objects are classified, the risk score calculation, and the exact audio beamed to the phone.
 
 ---
 
@@ -67,7 +67,7 @@ To demonstrate a credible, realistic wearable assistant during the 24-hour hacka
                                         │ Real-time Telemetry (WebSockets / HTTP)
                                         ▼
    ┌─────────────────────────────────────────────────────────────────────────┐
-   │            OBSERVER & JUDGE CONSOLE (ABHINAV / DIPAYAN)                 │
+   │                  OBSERVER & JUDGE CONSOLE (DASHBOARD)                   │
    │  - Streamlit Dashboard: ui/dashboard.py                                 │
    │  - Panel 1: Live View (Phone camera feed with risk bounding boxes)      │
    │  - Panel 2: Detected Objects breakdown                                 │
@@ -146,8 +146,8 @@ $$\text{Risk Score} = S_{\text{danger}} + S_{\text{proximity}} + S_{\text{centra
 
 ```
                        ┌────────────────────────────────────────────────────────┐
-                       │                    ABHINAV CHAUHAN                     │
-                       │           Lead / Core Systems + Integration            │
+                       │                CORE SYSTEMS & INTEGRATION                │
+                       │                 System Architecture Lead                 │
                        │  - Network Architecture (Phone ↔ Compute Bridge)       │
                        │  - Intelligence Layer (Risk & Priority Engines)        │
                        │  - System Integration, Latency Benchmarks, Pitch Lead  │
@@ -208,7 +208,7 @@ Phase:  [ P1 ] [   P2   ] [   P3   ] [   P4   ] [   P5   ] [   P6   ] [   P7   ]
 
 ---
 
-## 8. Abhinav's Action Guide (Lead / Core Systems + Integration)
+## 8. Core Systems & Integration Action Guide
 
 ### Step 1: Clone & Configure Pipeline
 ```bash
@@ -363,7 +363,7 @@ Record a clean 60-second screen capture of the dashboard while the test user wal
 
 ## 14. Repository Quick Reference
 
-- **Repository**: `git@github.com:abhinavv27/VisonAssist.git`
+- **Repository**: `https://github.com/Adrit1py/Vision-Assist.git`
 - **Track**: Open Innovation
 - **Primary Language**: Python 3.10+
 - **Key Commands**:
