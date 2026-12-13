@@ -31,8 +31,7 @@ OUT_DIR = TRAINING_DIR / "datasets" / "visionassist_v2"
 YAML_PATH = TRAINING_DIR / "visionassist.yaml"
 
 TARGET_CLASSES = [
-    "stairs_down",
-    "stairs_up",
+    "stairs",
     "door",
     "open_doorway",
     "pole",
@@ -55,6 +54,7 @@ CLASS_TO_ID = {name: i for i, name in enumerate(TARGET_CLASSES)}
 
 # ROD-Dataset class IDs (from ROD data.yaml) -> VisionAssist class ID
 ROD_ID_MAP = {
+    4: CLASS_TO_ID["stairs"],      # Stairs
     6: CLASS_TO_ID["pole"],        # Electrical Pole
     3: CLASS_TO_ID["person"],      # Person
     23: CLASS_TO_ID["chair"],      # Chair
@@ -108,10 +108,11 @@ def collect_rod_samples(max_per_class: int = 2500) -> List[Dict]:
                         if bw > 0.005 and bh > 0.005:
                             boxes.append((target_cls, cx, cy, bw, bh))
 
-            # Cap over-represented ROD classes (person/car) so dataset stays balanced
+            # Cap over-represented ROD classes (person/car) while keeping all stairs/pole
             if boxes:
                 present_classes = {b[0] for b in boxes}
-                if all(class_counts[c] >= max_per_class for c in present_classes):
+                uncapped = {CLASS_TO_ID["stairs"], CLASS_TO_ID["pole"]}
+                if not (present_classes & uncapped) and all(class_counts[c] >= max_per_class for c in present_classes):
                     continue
                 for c in present_classes:
                     class_counts[c] += 1
@@ -129,6 +130,75 @@ def collect_rod_samples(max_per_class: int = 2500) -> List[Dict]:
                 "is_negative": len(boxes) == 0,
             })
     return samples
+
+
+def collect_coco_samples() -> List[Dict]:
+    """Collect samples from COCO 2017 selective manifest."""
+    coco_dir = RAW_DIR / "coco"
+    manifest_path = coco_dir / "manifest.json"
+    if not manifest_path.exists():
+        return []
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    img_dir = coco_dir / "images"
+    samples = []
+    for fname, raw_boxes in manifest.items():
+        img_path = img_dir / fname
+        if not img_path.exists():
+            continue
+        boxes = []
+        for cls_name, cx, cy, bw, bh in raw_boxes:
+            if cls_name in CLASS_TO_ID:
+                boxes.append((CLASS_TO_ID[cls_name], float(cx), float(cy), float(bw), float(bh)))
+        if not boxes:
+            continue
+        samples.append({
+            "src": "coco",
+            "img_path": img_path,
+            "boxes": boxes,
+            "scene_group": f"coco_{img_path.stem}",
+            "is_negative": False,
+        })
+    return samples
+
+
+def inspect_samples(samples: List[Dict], n_per_source: int = 30) -> None:
+    """Inspect 30 random samples from each dataset source and write a summary report."""
+    rng = random.Random(42)
+    by_src: Dict[str, List[Dict]] = defaultdict(list)
+    for s in samples:
+        by_src[s["src"]].append(s)
+
+    lines = ["# Dataset 30-Sample Inspection Log\n"]
+    for src, items in sorted(by_src.items()):
+        chosen = rng.sample(items, min(n_per_source, len(items)))
+        valid_imgs = 0
+        out_of_bounds = 0
+        total_boxes = 0
+        cls_seen: Counter = Counter()
+        for s in chosen:
+            try:
+                with Image.open(s["img_path"]) as im:
+                    w, h = im.size
+                if w > 0 and h > 0:
+                    valid_imgs += 1
+            except Exception:
+                continue
+            for cid, cx, cy, bw, bh in s["boxes"]:
+                total_boxes += 1
+                cls_seen[TARGET_CLASSES[cid]] += 1
+                if not (0.0 <= cx <= 1.0 and 0.0 <= cy <= 1.0 and 0.0 < bw <= 1.0 and 0.0 < bh <= 1.0):
+                    out_of_bounds += 1
+        top_cls = ", ".join(f"{k}:{v}" for k, v in cls_seen.most_common(6))
+        lines.append(
+            f"- **{src}**: inspected `{len(chosen)}` samples (total available: {len(items)}), "
+            f"valid_images=`{valid_imgs}/{len(chosen)}`, boxes=`{total_boxes}`, "
+            f"out_of_bounds=`{out_of_bounds}`, sample_classes=[{top_cls}]"
+        )
+    out_file = TRAINING_DIR / "results" / "dataset_inspection.md"
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    out_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("\n".join(lines))
 
 
 def collect_openimages_samples() -> List[Dict]:
@@ -170,6 +240,75 @@ def collect_openimages_samples() -> List[Dict]:
                 "is_negative": len(boxes) == 0,
             })
     return samples
+
+
+def collect_coco_samples() -> List[Dict]:
+    """Collect samples from COCO 2017 selective manifest."""
+    coco_dir = RAW_DIR / "coco"
+    manifest_path = coco_dir / "manifest.json"
+    if not manifest_path.exists():
+        return []
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    img_dir = coco_dir / "images"
+    samples = []
+    for fname, raw_boxes in manifest.items():
+        img_path = img_dir / fname
+        if not img_path.exists():
+            continue
+        boxes = []
+        for cls_name, cx, cy, bw, bh in raw_boxes:
+            if cls_name in CLASS_TO_ID:
+                boxes.append((CLASS_TO_ID[cls_name], float(cx), float(cy), float(bw), float(bh)))
+        if not boxes:
+            continue
+        samples.append({
+            "src": "coco",
+            "img_path": img_path,
+            "boxes": boxes,
+            "scene_group": f"coco_{img_path.stem}",
+            "is_negative": False,
+        })
+    return samples
+
+
+def inspect_samples(samples: List[Dict], n_per_source: int = 30) -> None:
+    """Inspect 30 random samples from each dataset source and write a summary report."""
+    rng = random.Random(42)
+    by_src: Dict[str, List[Dict]] = defaultdict(list)
+    for s in samples:
+        by_src[s["src"]].append(s)
+
+    lines = ["# Dataset 30-Sample Inspection Log\n"]
+    for src, items in sorted(by_src.items()):
+        chosen = rng.sample(items, min(n_per_source, len(items)))
+        valid_imgs = 0
+        out_of_bounds = 0
+        total_boxes = 0
+        cls_seen: Counter = Counter()
+        for s in chosen:
+            try:
+                with Image.open(s["img_path"]) as im:
+                    w, h = im.size
+                if w > 0 and h > 0:
+                    valid_imgs += 1
+            except Exception:
+                continue
+            for cid, cx, cy, bw, bh in s["boxes"]:
+                total_boxes += 1
+                cls_seen[TARGET_CLASSES[cid]] += 1
+                if not (0.0 <= cx <= 1.0 and 0.0 <= cy <= 1.0 and 0.0 < bw <= 1.0 and 0.0 < bh <= 1.0):
+                    out_of_bounds += 1
+        top_cls = ", ".join(f"{k}:{v}" for k, v in cls_seen.most_common(6))
+        lines.append(
+            f"- **{src}**: inspected `{len(chosen)}` samples (total available: {len(items)}), "
+            f"valid_images=`{valid_imgs}/{len(chosen)}`, boxes=`{total_boxes}`, "
+            f"out_of_bounds=`{out_of_bounds}`, sample_classes=[{top_cls}]"
+        )
+    out_file = TRAINING_DIR / "results" / "dataset_inspection.md"
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    out_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("\n".join(lines))
 
 
 def collect_custom_samples() -> List[Dict]:
@@ -219,11 +358,81 @@ def collect_custom_samples() -> List[Dict]:
     return samples
 
 
+def collect_coco_samples() -> List[Dict]:
+    """Collect samples from COCO 2017 selective manifest."""
+    coco_dir = RAW_DIR / "coco"
+    manifest_path = coco_dir / "manifest.json"
+    if not manifest_path.exists():
+        return []
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    img_dir = coco_dir / "images"
+    samples = []
+    for fname, raw_boxes in manifest.items():
+        img_path = img_dir / fname
+        if not img_path.exists():
+            continue
+        boxes = []
+        for cls_name, cx, cy, bw, bh in raw_boxes:
+            if cls_name in CLASS_TO_ID:
+                boxes.append((CLASS_TO_ID[cls_name], float(cx), float(cy), float(bw), float(bh)))
+        if not boxes:
+            continue
+        samples.append({
+            "src": "coco",
+            "img_path": img_path,
+            "boxes": boxes,
+            "scene_group": f"coco_{img_path.stem}",
+            "is_negative": False,
+        })
+    return samples
+
+
+def inspect_samples(samples: List[Dict], n_per_source: int = 30) -> None:
+    """Inspect 30 random samples from each dataset source and write a summary report."""
+    rng = random.Random(42)
+    by_src: Dict[str, List[Dict]] = defaultdict(list)
+    for s in samples:
+        by_src[s["src"]].append(s)
+
+    lines = ["# Dataset 30-Sample Inspection Log\n"]
+    for src, items in sorted(by_src.items()):
+        chosen = rng.sample(items, min(n_per_source, len(items)))
+        valid_imgs = 0
+        out_of_bounds = 0
+        total_boxes = 0
+        cls_seen: Counter = Counter()
+        for s in chosen:
+            try:
+                with Image.open(s["img_path"]) as im:
+                    w, h = im.size
+                if w > 0 and h > 0:
+                    valid_imgs += 1
+            except Exception:
+                continue
+            for cid, cx, cy, bw, bh in s["boxes"]:
+                total_boxes += 1
+                cls_seen[TARGET_CLASSES[cid]] += 1
+                if not (0.0 <= cx <= 1.0 and 0.0 <= cy <= 1.0 and 0.0 < bw <= 1.0 and 0.0 < bh <= 1.0):
+                    out_of_bounds += 1
+        top_cls = ", ".join(f"{k}:{v}" for k, v in cls_seen.most_common(6))
+        lines.append(
+            f"- **{src}**: inspected `{len(chosen)}` samples (total available: {len(items)}), "
+            f"valid_images=`{valid_imgs}/{len(chosen)}`, boxes=`{total_boxes}`, "
+            f"out_of_bounds=`{out_of_bounds}`, sample_classes=[{top_cls}]"
+        )
+    out_file = TRAINING_DIR / "results" / "dataset_inspection.md"
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    out_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("\n".join(lines))
+
+
 def deduplicate_samples(samples: List[Dict], phash_threshold: int = 4) -> List[Dict]:
     """Deduplicate exact SHA-256 and near-identical perceptual hashes before splitting."""
     seen_sha: Set[str] = set()
-    # Multi-index buckets on 16-bit chunks of 64-bit phash for fast Hamming <= 4 lookup
-    buckets: List[Dict[int, List[int]]] = [defaultdict(list) for _ in range(4)]
+    # Multi-index buckets on 8-bit chunks of 64-bit phash: by pigeonhole principle,
+    # Hamming <= 7 guarantees >= 1 matching 8-bit chunk.
+    buckets: List[Dict[int, List[int]]] = [defaultdict(list) for _ in range(8)]
     kept_phashes: List[int] = []
     deduped: List[Dict] = []
 
@@ -236,12 +445,10 @@ def deduplicate_samples(samples: List[Dict], phash_threshold: int = 4) -> List[D
         if sha in seen_sha:
             continue
 
-        # Check 4x 16-bit chunks: by pigeonhole principle, Hamming <= 3 guarantees >=1 exact chunk;
-        # for Hamming <= 4 we check all 4 chunks + allow <=4 bit difference.
         is_near_dup = False
         candidates: Set[int] = set()
-        for b_idx in range(4):
-            chunk = (ph_int >> (b_idx * 16)) & 0xFFFF
+        for b_idx in range(8):
+            chunk = (ph_int >> (b_idx * 8)) & 0xFF
             candidates.update(buckets[b_idx].get(chunk, []))
         for c_idx in candidates:
             if (ph_int ^ kept_phashes[c_idx]).bit_count() <= phash_threshold:
@@ -253,8 +460,8 @@ def deduplicate_samples(samples: List[Dict], phash_threshold: int = 4) -> List[D
         seen_sha.add(sha)
         idx = len(kept_phashes)
         kept_phashes.append(ph_int)
-        for b_idx in range(4):
-            chunk = (ph_int >> (b_idx * 16)) & 0xFFFF
+        for b_idx in range(8):
+            chunk = (ph_int >> (b_idx * 8)) & 0xFF
             buckets[b_idx][chunk].append(idx)
 
         s["sha256"] = sha
@@ -387,12 +594,14 @@ def main() -> None:
     samples = []
     samples.extend(collect_rod_samples(max_per_class=args.max_rod_per_class))
     samples.extend(collect_openimages_samples())
+    samples.extend(collect_coco_samples())
     samples.extend(collect_custom_samples())
 
     if not samples:
         print("No raw datasets found. Run training/download_data.py first.")
         return
 
+    inspect_samples(samples, n_per_source=30)
     deduped = deduplicate_samples(samples)
     balanced = balance_negatives(deduped, neg_fraction=args.neg_fraction)
     splits = split_by_scene_group(balanced)

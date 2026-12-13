@@ -3,24 +3,23 @@ train: images/train
 val: images/val
 test: images/test
 
-nc: 19
+nc: 18
 names:
-  0: stairs_down
-  1: stairs_up
-  2: door
-  3: open_doorway
-  4: pole
-  5: curb
-  6: person
-  7: chair
-  8: couch
-  9: table
-  10: car
-  11: bus
-  12: truck
-  13: motorcycle
-  14: bottle
-  15: cup
-  16: laptop
-  17: book
-  18: cell phone
+  0: stairs
+  1: door
+  2: open_doorway
+  3: pole
+  4: curb
+  5: person
+  6: chair
+  7: couch
+  8: table
+  9: car
+  10: bus
+  11: truck
+  12: motorcycle
+  13: bottle
+  14: cup
+  15: laptop
+  16: book
+  17: cell phone

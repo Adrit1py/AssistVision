@@ -29,6 +29,7 @@ OI_DIR = RAW_DIR / "openimages"
 
 # Open Images V7 boxable MIDs mapped to VisionAssist target class names
 OI_CLASS_MAP: Dict[str, str] = {
+    "/m/01lynh": "stairs",
     "/m/02dgv": "door",
     "/m/033rq4": "pole",       # Street light
     "/m/01g317": "person",
@@ -71,8 +72,8 @@ def download_file(url: str, dest: Path, chunk_size: int = 1024 * 256) -> None:
                     pbar.update(len(chunk))
 
 
-def _download_hf_pair(args: Tuple[requests.Session, str, str, str, Path]) -> bool:
-    session, split, img_name, lbl_name, rod_dir = args
+def _download_hf_pair(args: Tuple[requests.Session, str, str, str, str, str, Path]) -> bool:
+    session, split, img_name, lbl_name, img_rel, lbl_rel, rod_dir = args
     base = "https://huggingface.co/datasets/Abtinzandi/Obstacle-Detection-Dataset-YOLO/resolve/main"
     img_out = rod_dir / split / "images" / img_name
     lbl_out = rod_dir / split / "labels" / lbl_name
@@ -80,12 +81,12 @@ def _download_hf_pair(args: Tuple[requests.Session, str, str, str, Path]) -> boo
     lbl_out.parent.mkdir(parents=True, exist_ok=True)
     try:
         if not (img_out.exists() and img_out.stat().st_size > 500):
-            r = session.get(f"{base}/{split}/images/{img_name}", timeout=25)
+            r = session.get(f"{base}/{img_rel}", timeout=25)
             if r.status_code != 200 or len(r.content) < 500:
                 return False
             img_out.write_bytes(r.content)
         if not (lbl_out.exists() and lbl_out.stat().st_size > 0):
-            r2 = session.get(f"{base}/{split}/labels/{lbl_name}", timeout=25)
+            r2 = session.get(f"{base}/{lbl_rel}", timeout=25)
             if r2.status_code != 200:
                 return False
             lbl_out.write_bytes(r2.content)
@@ -95,15 +96,28 @@ def _download_hf_pair(args: Tuple[requests.Session, str, str, str, Path]) -> boo
 
 
 def download_rod_dataset(max_per_class: int = 700, max_negatives: int = 400, workers: int = 24) -> None:
-    """Download selective ROD-Dataset (MIT License) via images_manifest.csv."""
+    """Download selective ROD-Dataset (MIT License) via images_manifest.csv + HF file index."""
     ROD_DIR.mkdir(parents=True, exist_ok=True)
-    print("[1/2] Downloading ROD-Dataset manifest (Abtinzandi/Obstacle-Detection-Dataset-YOLO)...")
+    print("[1/2] Downloading ROD-Dataset manifest & file index (Abtinzandi/Obstacle-Detection-Dataset-YOLO)...")
     base = "https://huggingface.co/datasets/Abtinzandi/Obstacle-Detection-Dataset-YOLO/resolve/main"
     download_file(f"{base}/data.yaml", ROD_DIR / "data.yaml")
     manifest_csv = ROD_DIR / "images_manifest.csv"
     download_file(f"{base}/images_manifest.csv", manifest_csv)
 
+    # Resolve sharded paths (e.g. train/images/0/IMG_00001.jpg) from HF API
+    hf_meta = requests.get("https://huggingface.co/api/datasets/Abtinzandi/Obstacle-Detection-Dataset-YOLO", timeout=30).json()
+    img_rel_map: Dict[Tuple[str, str], str] = {}
+    lbl_rel_map: Dict[Tuple[str, str], str] = {}
+    for s in hf_meta.get("siblings", []):
+        rf = s["rfilename"]
+        parts = rf.split("/")
+        if len(parts) >= 3 and parts[1] == "images":
+            img_rel_map[(parts[0], parts[-1])] = rf
+        elif len(parts) >= 3 and parts[1] == "labels":
+            lbl_rel_map[(parts[0], parts[-1])] = rf
+
     target_rod_names = {
+        "Stairs",
         "Electrical Pole",
         "Person",
         "Chair",
@@ -112,9 +126,10 @@ def download_rod_dataset(max_per_class: int = 700, max_negatives: int = 400, wor
         "Truck",
         "Motorcycle",
     }
+    uncapped_rod_names = {"Stairs", "Electrical Pole"}
     class_counts: Dict[str, int] = defaultdict(int)
-    selected: List[Tuple[str, str, str]] = []
-    neg_candidates: List[Tuple[str, str, str]] = []
+    selected: List[Tuple[str, str, str, str, str]] = []
+    neg_candidates: List[Tuple[str, str, str, str, str]] = []
 
     with open(manifest_csv, "r", encoding="utf-8") as f:
         reader = csv.DictReader(f)
@@ -122,16 +137,20 @@ def download_rod_dataset(max_per_class: int = 700, max_negatives: int = 400, wor
             split = row["split"]
             img_name = row["image_filename"]
             lbl_name = row["label_filename"]
+            img_rel = img_rel_map.get((split, img_name))
+            lbl_rel = lbl_rel_map.get((split, lbl_name))
+            if not img_rel or not lbl_rel:
+                continue
             present = {c.strip() for c in row["class_names_present"].split(",") if c.strip()}
             matched = present & target_rod_names
             if matched:
-                if any(class_counts[c] < max_per_class for c in matched):
+                if (matched & uncapped_rod_names) or any(class_counts[c] < max_per_class for c in matched):
                     for c in matched:
                         class_counts[c] += 1
-                    selected.append((split, img_name, lbl_name))
+                    selected.append((split, img_name, lbl_name, img_rel, lbl_rel))
             else:
                 if len(neg_candidates) < max_negatives:
-                    neg_candidates.append((split, img_name, lbl_name))
+                    neg_candidates.append((split, img_name, lbl_name, img_rel, lbl_rel))
 
     all_pairs = selected + neg_candidates
     print(f"Downloading {len(all_pairs)} ROD images+labels ({len(selected)} positive, {len(neg_candidates)} non-target background)...")
@@ -139,7 +158,7 @@ def download_rod_dataset(max_per_class: int = 700, max_negatives: int = 400, wor
     adapter = requests.adapters.HTTPAdapter(pool_connections=workers, pool_maxsize=workers)
     session.mount("https://", adapter)
 
-    tasks = [(session, sp, im, lb, ROD_DIR) for sp, im, lb in all_pairs]
+    tasks = [(session, sp, im, lb, ir, lr, ROD_DIR) for sp, im, lb, ir, lr in all_pairs]
     ok = 0
     with ThreadPoolExecutor(max_workers=workers) as ex:
         futures = [ex.submit(_download_hf_pair, t) for t in tasks]
@@ -254,11 +273,121 @@ def download_openimages_subset(
     print(f"Open Images subset ready: {ok}/{len(tasks)} images downloaded.")
 
 
+COCO_DIR = RAW_DIR / "coco"
+COCO_CLASS_MAP: Dict[str, str] = {
+    "chair": "chair",
+    "couch": "couch",
+    "dining table": "table",
+    "bus": "bus",
+    "truck": "truck",
+    "motorcycle": "motorcycle",
+    "bottle": "bottle",
+    "cup": "cup",
+    "laptop": "laptop",
+    "book": "book",
+    "cell phone": "cell phone",
+}
+
+
+def _download_coco_img(args: Tuple[requests.Session, str, Path]) -> bool:
+    session, url, out_path = args
+    if out_path.exists() and out_path.stat().st_size > 1000:
+        return True
+    try:
+        r = session.get(url, timeout=25)
+        if r.status_code == 200 and len(r.content) > 1000:
+            out_path.write_bytes(r.content)
+            return True
+    except Exception:
+        pass
+    return False
+
+
+def download_coco_subset(max_per_class: int = 400, workers: int = 16) -> None:
+    """Download selective COCO 2017 images via annotations_trainval2017.zip (CC BY 4.0)."""
+    import zipfile
+
+    COCO_DIR.mkdir(parents=True, exist_ok=True)
+    ann_zip = COCO_DIR / "annotations_trainval2017.zip"
+    ann_json = COCO_DIR / "annotations" / "instances_train2017.json"
+    print("[3/3] Downloading COCO 2017 annotations (241 MB)...")
+    download_file("http://images.cocodataset.org/annotations/annotations_trainval2017.zip", ann_zip)
+    if not ann_json.exists():
+        with zipfile.ZipFile(ann_zip, "r") as zf:
+            zf.extract("annotations/instances_train2017.json", COCO_DIR)
+
+    print("Parsing COCO instances_train2017.json...")
+    data = json.loads(ann_json.read_text(encoding="utf-8"))
+    cat_id_to_target = {}
+    for cat in data["categories"]:
+        if cat["name"] in COCO_CLASS_MAP:
+            cat_id_to_target[cat["id"]] = COCO_CLASS_MAP[cat["name"]]
+
+    img_meta = {im["id"]: im for im in data["images"]}
+    anns_by_img: Dict[int, List[Tuple[str, float, float, float, float]]] = defaultdict(list)
+    imgs_by_cls: Dict[str, List[int]] = defaultdict(list)
+    seen_img_cls: Dict[str, Set[int]] = defaultdict(set)
+
+    for ann in data["annotations"]:
+        if ann.get("iscrowd", 0) == 1:
+            continue
+        cid = ann["category_id"]
+        if cid not in cat_id_to_target:
+            continue
+        tname = cat_id_to_target[cid]
+        img_id = ann["image_id"]
+        im = img_meta.get(img_id)
+        if not im or im["width"] <= 0 or im["height"] <= 0:
+            continue
+        x, y, bw, bh = ann["bbox"]
+        cx = (x + bw / 2.0) / im["width"]
+        cy = (y + bh / 2.0) / im["height"]
+        nw = bw / im["width"]
+        nh = bh / im["height"]
+        if nw > 0.005 and nh > 0.005:
+            anns_by_img[img_id].append((tname, cx, cy, nw, nh))
+            if img_id not in seen_img_cls[tname] and len(imgs_by_cls[tname]) < max_per_class:
+                seen_img_cls[tname].add(img_id)
+                imgs_by_cls[tname].append(img_id)
+
+    selected_ids: Set[int] = set()
+    for ids in imgs_by_cls.values():
+        selected_ids.update(ids)
+
+    img_dir = COCO_DIR / "images"
+    img_dir.mkdir(exist_ok=True)
+    session = requests.Session()
+    adapter = requests.adapters.HTTPAdapter(pool_connections=workers, pool_maxsize=workers)
+    session.mount("http://", adapter)
+
+    tasks = []
+    for img_id in sorted(selected_ids):
+        im = img_meta[img_id]
+        tasks.append((session, im["coco_url"], img_dir / im["file_name"]))
+
+    print(f"Downloading {len(tasks)} selective COCO 2017 JPEGs...")
+    ok = 0
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        futures = [ex.submit(_download_coco_img, t) for t in tasks]
+        for fut in tqdm(as_completed(futures), total=len(futures), desc="COCO JPEGs"):
+            if fut.result():
+                ok += 1
+
+    manifest = {}
+    for img_id in sorted(selected_ids):
+        fname = img_meta[img_id]["file_name"]
+        if (img_dir / fname).exists():
+            manifest[fname] = anns_by_img[img_id]
+    (COCO_DIR / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    print(f"COCO subset ready: {ok}/{len(tasks)} images downloaded.")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Download VisionAssist training datasets")
     parser.add_argument("--skip-rod", action="store_true", help="Skip ROD-Dataset download")
     parser.add_argument("--skip-oi", action="store_true", help="Skip Open Images download")
-    parser.add_argument("--max-per-class", type=int, default=350, help="Max Open Images per class")
+    parser.add_argument("--skip-coco", action="store_true", help="Skip COCO 2017 subset download")
+    parser.add_argument("--max-per-class", type=int, default=450, help="Max Open Images per class")
     parser.add_argument("--max-negatives", type=int, default=600, help="Max negative Open Images")
     args = parser.parse_args()
 
@@ -266,6 +395,8 @@ def main() -> None:
         download_rod_dataset()
     if not args.skip_oi:
         download_openimages_subset(max_per_class=args.max_per_class, max_negatives=args.max_negatives)
+    if not args.skip_coco:
+        download_coco_subset(max_per_class=args.max_per_class)
 
 
 if __name__ == "__main__":
