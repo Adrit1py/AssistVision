@@ -60,6 +60,8 @@ OBJECT_DANGER_WEIGHTS = {
     "dining table": 40,
     "bed": 35,
     "door": 35,
+    "open_doorway": 35,
+    "curb": 80,
     "pole": 60,
     "dog": 40,
     
@@ -107,7 +109,29 @@ TTS_VOLUME = 1.0
 VOICE_NAME_HINT = "David"  # Or "Zira" / default system voice
 
 # YOLO Model Settings
-YOLO_MODEL_NAME = "yolov8m.pt"  # upgraded model for higher accuracy
+YOLO_MODEL_NAME = "visionassist_v2.pt"  # Fine-tuned YOLOv8s hazard detector (legacy yolov8m.pt/yolov8n.pt preserved)
 YOLO_CONFIDENCE_THRESHOLD = 0.30  # balanced confidence to detect all indoor and outdoor obstacles reliably
 # Minimum detection confidence used across the system (can be tuned)
 DETECTION_CONFIDENCE_MIN = 0.20
+
+# Per-class confidence thresholds tuned on validation set (Step 4)
+PER_CLASS_CONFIDENCE_THRESHOLDS = {
+    "stairs": 0.50,
+    "door": 0.45,
+    "open_doorway": 0.30,
+    "pole": 0.25,
+    "curb": 0.30,
+    "person": 0.25,
+    "chair": 0.25,
+    "couch": 0.40,
+    "table": 0.25,
+    "car": 0.55,
+    "bus": 0.40,
+    "truck": 0.45,
+    "motorcycle": 0.60,
+    "bottle": 0.30,
+    "cup": 0.35,
+    "laptop": 0.60,
+    "book": 0.50,
+    "cell phone": 0.50,
+}

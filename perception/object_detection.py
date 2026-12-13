@@ -12,7 +12,13 @@ import time
 from typing import Any, Dict, List, Optional
 import numpy as np
 
-from config import YOLO_MODEL_NAME, YOLO_CONFIDENCE_THRESHOLD, DETECTION_CONFIDENCE_MIN, MODELS_DIR
+from config import (
+    YOLO_MODEL_NAME,
+    YOLO_CONFIDENCE_THRESHOLD,
+    DETECTION_CONFIDENCE_MIN,
+    MODELS_DIR,
+    PER_CLASS_CONFIDENCE_THRESHOLDS,
+)
 
 logger = logging.getLogger("VisionAssist.Perception.ObjectDetection")
 
@@ -120,7 +126,10 @@ class ObjectDetector:
             h, w = frame.shape[:2]
             if not self._is_mock and self.model is not None:
                 try:
-                    kwargs = {"verbose": False, "conf": self.conf_thresh}
+                    min_conf = min(
+                        [self.conf_thresh, 0.25] + list(PER_CLASS_CONFIDENCE_THRESHOLDS.values())
+                    )
+                    kwargs = {"verbose": False, "conf": min_conf}
                     if self.device:
                         kwargs["device"] = self.device
                     results = self.model(frame, **kwargs)
@@ -130,14 +139,13 @@ class ObjectDetector:
                         for box in boxes:
                             cls_id = int(box.cls[0].item())
                             cls_name = r.names.get(cls_id, f"obj_{cls_id}").lower()
-                            # No special handling for stairs; keep original class label
                             conf = float(box.conf[0].item())
-                            # Apply configurable confidence threshold: stricter for vehicles, lower for persons/stairs
+                            # Keep dedicated lower vehicle confidence threshold while applying val-tuned per-class thresholds
                             is_vehicle = cls_name in ("car", "bus", "truck", "motorcycle")
                             if is_vehicle:
                                 thresh = 0.25
                             else:
-                                thresh = self.conf_thresh
+                                thresh = PER_CLASS_CONFIDENCE_THRESHOLDS.get(cls_name, self.conf_thresh)
                             if conf < thresh:
                                 continue
                             x1, y1, x2, y2 = [int(v) for v in box.xyxy[0].tolist()]
@@ -148,16 +156,13 @@ class ObjectDetector:
                             y2 = max(0, min(h - 1, y2))
                             x_center = (x1 + x2) / 2.0
                             y_center = (y1 + y2) / 2.0
-                            # Append detection only for non-stairs objects
-                            if cls_name != "stairs":
-                                detections.append({
-                                    "object": cls_name,
-                                    "confidence": round(conf, 2),
-                                    "x_center": round(x_center, 1),
-                                    "y_center": round(y_center, 1),
-                                    "bbox": [x1, y1, x2, y2],
-                                })
-                        # Removed extra stairs detection logic
+                            detections.append({
+                                "object": cls_name,
+                                "confidence": round(conf, 2),
+                                "x_center": round(x_center, 1),
+                                "y_center": round(y_center, 1),
+                                "bbox": [x1, y1, x2, y2],
+                            })
 
                     return detections
                 except Exception as e:
