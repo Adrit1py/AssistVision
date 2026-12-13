@@ -277,6 +277,42 @@ img {
 }
 
 /* ==========================================================================
+   LANDING PAGE - TRANSPARENT BACKGROUND HUD VIDEO
+   ========================================================================== */
+#landingView {
+  position: relative;
+}
+
+#landingView > header,
+#landingView > section,
+#landingView > footer {
+  position: relative;
+  z-index: 1;
+}
+
+.bg-video-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.bg-hud-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.16;
+  filter: saturate(0.85);
+}
+
+.bg-video-scrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 60% 30%, rgba(7, 9, 11, 0.35), rgba(7, 9, 11, 0.88));
+}
+
+/* ==========================================================================
    LANDING PAGE - HERO SECTION
    ========================================================================== */
 .hero-section {
