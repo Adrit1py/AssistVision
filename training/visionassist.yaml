@@ -1,0 +1,26 @@
+path: training/datasets/visionassist_v2
+train: images/train
+val: images/val
+test: images/test
+
+nc: 19
+names:
+  0: stairs_down
+  1: stairs_up
+  2: door
+  3: open_doorway
+  4: pole
+  5: curb
+  6: person
+  7: chair
+  8: couch
+  9: table
+  10: car
+  11: bus
+  12: truck
+  13: motorcycle
+  14: bottle
+  15: cup
+  16: laptop
+  17: book
+  18: cell phone
