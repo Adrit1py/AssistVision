@@ -9,7 +9,12 @@ __pycache__/
 # Virtual Environments
 venv/
 .venv/
+.venv-train/
 env/
+
+# Training Datasets & Runs
+training/datasets/
+runs/
 
 # Model weights (large files)
 *.pt
