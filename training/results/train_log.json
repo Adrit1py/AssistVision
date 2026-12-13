@@ -1,0 +1,15 @@
+{
+  "model": "yolov8s.pt",
+  "train_images": 9136,
+  "stages": [
+    {
+      "stage": 1,
+      "duration_s": 2012.4
+    },
+    {
+      "stage": 2,
+      "duration_s": 7513.9
+    }
+  ],
+  "max_gpu_temp_c": 84
+}
