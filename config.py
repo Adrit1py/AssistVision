@@ -116,7 +116,7 @@ DETECTION_CONFIDENCE_MIN = 0.20
 
 # Per-class confidence thresholds tuned on validation set (Step 4)
 PER_CLASS_CONFIDENCE_THRESHOLDS = {
-    "stairs": 0.50,
+    "stairs": 0.75,
     "door": 0.45,
     "open_doorway": 0.30,
     "pole": 0.25,
