@@ -9,7 +9,14 @@ __pycache__/
 # Virtual Environments
 venv/
 .venv/
+.venv-train/
 env/
+
+# Training Datasets & Runs
+training/datasets/
+training/.roboflow_key
+.env
+runs/
 
 # Model weights (large files)
 *.pt

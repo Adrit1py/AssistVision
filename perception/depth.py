@@ -21,6 +21,8 @@ REAL_WORLD_HEIGHTS: Dict[str, float] = {
     # Navigational Hazards
     "stairs": 1.50,
     "door": 2.05,
+    "open_doorway": 2.05,
+    "curb": 0.18,
     "chair": 0.85,
     "table": 0.75,
     "dining table": 0.75,

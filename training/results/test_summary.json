@@ -1,0 +1,26 @@
+{
+  "overall_mAP50": 0.5027684683482987,
+  "overall_mAP50_95": 0.36646248949781635,
+  "avg_latency_ms_rtx4060": 13.027379194790932,
+  "p95_latency_ms_rtx4060": 18.337320000864565,
+  "val_thresholds": {
+    "stairs": 0.5,
+    "door": 0.15,
+    "open_doorway": 0.3,
+    "pole": 0.1,
+    "curb": 0.3,
+    "person": 0.25,
+    "chair": 0.25,
+    "couch": 0.4,
+    "table": 0.2,
+    "car": 0.55,
+    "bus": 0.4,
+    "truck": 0.45,
+    "motorcycle": 0.6,
+    "bottle": 0.3,
+    "cup": 0.35,
+    "laptop": 0.6,
+    "book": 0.15,
+    "cell phone": 0.5
+  }
+}

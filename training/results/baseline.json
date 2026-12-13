@@ -1,0 +1,134 @@
+{
+  "model": "yolov8m.pt",
+  "test_images": 1937,
+  "overall_mAP50": 0.4198,
+  "avg_latency_ms": 82.86,
+  "per_class": {
+    "stairs": {
+      "gt_instances": 91,
+      "predictions": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "mAP50": 0.0
+    },
+    "door": {
+      "gt_instances": 102,
+      "predictions": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "mAP50": 0.0
+    },
+    "open_doorway": {
+      "gt_instances": 0,
+      "predictions": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "mAP50": 0.0
+    },
+    "pole": {
+      "gt_instances": 103,
+      "predictions": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "mAP50": 0.0
+    },
+    "curb": {
+      "gt_instances": 0,
+      "predictions": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "mAP50": 0.0
+    },
+    "person": {
+      "gt_instances": 618,
+      "predictions": 3184,
+      "precision": 0.1401,
+      "recall": 0.7217,
+      "mAP50": 0.1472
+    },
+    "chair": {
+      "gt_instances": 660,
+      "predictions": 949,
+      "precision": 0.431,
+      "recall": 0.6197,
+      "mAP50": 0.4414
+    },
+    "couch": {
+      "gt_instances": 172,
+      "predictions": 182,
+      "precision": 0.7143,
+      "recall": 0.7558,
+      "mAP50": 0.6573
+    },
+    "table": {
+      "gt_instances": 320,
+      "predictions": 342,
+      "precision": 0.4474,
+      "recall": 0.4781,
+      "mAP50": 0.3292
+    },
+    "car": {
+      "gt_instances": 428,
+      "predictions": 1158,
+      "precision": 0.3005,
+      "recall": 0.8131,
+      "mAP50": 0.5362
+    },
+    "bus": {
+      "gt_instances": 180,
+      "predictions": 218,
+      "precision": 0.7477,
+      "recall": 0.9056,
+      "mAP50": 0.8716
+    },
+    "truck": {
+      "gt_instances": 241,
+      "predictions": 334,
+      "precision": 0.491,
+      "recall": 0.6805,
+      "mAP50": 0.483
+    },
+    "motorcycle": {
+      "gt_instances": 466,
+      "predictions": 510,
+      "precision": 0.7471,
+      "recall": 0.8176,
+      "mAP50": 0.7743
+    },
+    "bottle": {
+      "gt_instances": 421,
+      "predictions": 655,
+      "precision": 0.426,
+      "recall": 0.6627,
+      "mAP50": 0.397
+    },
+    "cup": {
+      "gt_instances": 332,
+      "predictions": 455,
+      "precision": 0.5187,
+      "recall": 0.7108,
+      "mAP50": 0.5311
+    },
+    "laptop": {
+      "gt_instances": 119,
+      "predictions": 175,
+      "precision": 0.5943,
+      "recall": 0.8739,
+      "mAP50": 0.8022
+    },
+    "book": {
+      "gt_instances": 909,
+      "predictions": 976,
+      "precision": 0.2879,
+      "recall": 0.3091,
+      "mAP50": 0.137
+    },
+    "cell phone": {
+      "gt_instances": 176,
+      "predictions": 176,
+      "precision": 0.6761,
+      "recall": 0.6761,
+      "mAP50": 0.6086
+    }
+  }
+}
