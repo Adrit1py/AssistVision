@@ -17,8 +17,6 @@ const state = {
   connected: false,
   lastSpokenText: 'Stairs ahead, approximately 2 metres.',
   lastSpeechTime: 0,
-  lastAnnouncedResult: '',
-  lastAnnouncementTime: 0,
   isProcessing: false,
   useSimulation: false,
   speechSynth: window.speechSynthesis || null,
@@ -28,8 +26,6 @@ const state = {
 // DOM References
 const elements = {
   landingView: document.getElementById('landingView'),
-  landingProgressBar: document.getElementById('landingProgressBar'),
-  heroSpokenCaption: document.getElementById('heroSpokenCaption'),
   appView: document.getElementById('appView'),
   permScreen: document.getElementById('permScreen'),
   btnStartAssist: document.getElementById('btnStartAssist'),
@@ -46,13 +42,6 @@ const elements = {
   readoutPanel: document.getElementById('readoutPanel'),
   readoutMessage: document.getElementById('readoutMessage'),
   readoutMeta: document.getElementById('readoutMeta'),
-  metricModel: document.getElementById('metricModel'),
-  metricSource: document.getElementById('metricSource'),
-  metricObjects: document.getElementById('metricObjects'),
-  appRiskMeter: document.getElementById('appRiskMeter'),
-  appRiskFill: document.getElementById('appRiskFill'),
-  appRiskValue: document.getElementById('appRiskValue'),
-  appResultAnnouncement: document.getElementById('appResultAnnouncement'),
   readoutSpeaker: document.getElementById('readoutSpeaker'),
   waveform: document.getElementById('waveform'),
   btnReplay: document.getElementById('btnReplay'),
@@ -154,8 +143,6 @@ async function startCamera(deviceId = null) {
       await elements.videoFeed.play();
     }
 
-    if (elements.metricSource) elements.metricSource.textContent = 'Camera';
-
     if (elements.simulatedFeed) elements.simulatedFeed.style.display = 'none';
     if (elements.permScreen) elements.permScreen.classList.add('hidden');
     if (elements.cameraLabelText) elements.cameraLabelText.textContent = 'Camera On';
@@ -177,7 +164,6 @@ function useSimulatedScene() {
   if (elements.permScreen) elements.permScreen.classList.add('hidden');
   if (elements.cameraLabelText) elements.cameraLabelText.textContent = 'Camera On (Demo)';
   if (elements.statusValCamera) elements.statusValCamera.textContent = 'Active (Demo)';
-  if (elements.metricSource) elements.metricSource.textContent = 'Sample';
   speak('VisionAssist online. Demo test feed active.');
 }
 
@@ -191,7 +177,6 @@ function stopCamera() {
   if (elements.simulatedFeed) elements.simulatedFeed.style.display = 'none';
   if (elements.cameraLabelText) elements.cameraLabelText.textContent = 'Camera Off';
   if (elements.statusValCamera) elements.statusValCamera.textContent = 'Off';
-  if (elements.metricSource) elements.metricSource.textContent = 'Camera';
   if (elements.permScreen) elements.permScreen.classList.remove('hidden');
 }
 
@@ -319,34 +304,12 @@ function handleServerResponse(data) {
   const label = data.label || 'Stairs';
   const distance = data.distance || 2.0;
   const detections = data.detections || [];
-  const topDetection = detections[0] || {};
-  const rawRiskScore = topDetection.risk_score ?? topDetection.candidate?.risk_score ?? 0;
-  const riskScore = Math.max(0, Math.min(100, Math.round(Number(rawRiskScore) || 0)));
-
-  if (elements.metricObjects) elements.metricObjects.textContent = String(detections.length);
-  if (elements.metricSource) elements.metricSource.textContent = state.useSimulation ? 'Sample' : 'Camera';
-  if (elements.appRiskFill) {
-    elements.appRiskFill.style.width = `${riskScore}%`;
-    elements.appRiskFill.classList.toggle('is-danger', risk === 'high' || data.is_critical);
-  }
-  if (elements.appRiskMeter) {
-    elements.appRiskMeter.setAttribute('aria-valuenow', String(riskScore));
-    elements.appRiskMeter.setAttribute('aria-valuetext', `${riskScore} out of 100`);
-  }
-  if (elements.appRiskValue) elements.appRiskValue.textContent = `${riskScore} / 100`;
 
   // Update Readout Box
   if (message && message.trim().length > 0) {
     if (elements.readoutMessage) elements.readoutMessage.textContent = message;
     state.lastSpokenText = message;
     speak(message);
-    const announcement = `${message} Risk score ${riskScore} out of 100.`;
-    const now = Date.now();
-    if (announcement !== state.lastAnnouncedResult && now - state.lastAnnouncementTime >= 2500) {
-      if (elements.appResultAnnouncement) elements.appResultAnnouncement.textContent = announcement;
-      state.lastAnnouncedResult = announcement;
-      state.lastAnnouncementTime = now;
-    }
   }
 
   // Update Danger styling
@@ -533,53 +496,6 @@ function closeHelpModal() {
   }
 }
 
-function initializeLandingInteractions() {
-  const navLinks = [...document.querySelectorAll('.site-nav .nav-link[href^="#"]')];
-  let framePending = false;
-  function updateNavigation() {
-    if (!elements.landingProgressBar || state.activeView !== 'landing' || framePending) return;
-    framePending = true;
-    requestAnimationFrame(() => {
-      framePending = false;
-      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = scrollable > 0 ? window.scrollY / scrollable : 0;
-      elements.landingProgressBar.style.transform = `scaleX(${Math.max(0, Math.min(1, progress))})`;
-      let activeHref = '';
-      navLinks.forEach((link) => {
-        const section = document.querySelector(link.getAttribute('href'));
-        if (section && section.getBoundingClientRect().top <= 120) activeHref = link.getAttribute('href');
-      });
-      navLinks.forEach((link) => {
-        const active = link.getAttribute('href') === activeHref;
-        link.classList.toggle('active', active);
-        if (active) link.setAttribute('aria-current', 'location');
-        else link.removeAttribute('aria-current');
-      });
-    });
-  }
-
-  window.addEventListener('scroll', updateNavigation, { passive: true });
-  window.addEventListener('resize', updateNavigation);
-  updateNavigation();
-
-  if (!elements.heroSpokenCaption || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const captions = [
-    'Stairs ahead, approximately 2 metres.',
-    'Chair ahead, approximately 1.5 metres.',
-    'Warning. Obstacle ahead.',
-    'There is a doorway ahead and a person on your left.'
-  ];
-  let captionIndex = 0;
-  window.setInterval(() => {
-    elements.heroSpokenCaption.classList.add('is-changing');
-    window.setTimeout(() => {
-      captionIndex = (captionIndex + 1) % captions.length;
-      elements.heroSpokenCaption.textContent = captions[captionIndex];
-      elements.heroSpokenCaption.classList.remove('is-changing');
-    }, 180);
-  }, 3200);
-}
-
 /* ==========================================================================
    EVENT LISTENERS & BINDINGS
    ========================================================================== */
@@ -647,7 +563,6 @@ setInterval(() => {
 
 // Initialize on DOM load
 window.addEventListener('DOMContentLoaded', () => {
-  initializeLandingInteractions();
   attachEventListeners();
   initWebSocket();
   enumerateCameras();
