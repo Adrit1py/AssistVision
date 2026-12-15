@@ -23,6 +23,7 @@
   <div id="landingView">
     <!-- Navigation Bar -->
     <header class="site-nav">
+      <div class="scroll-progress" aria-hidden="true"><span id="landingProgressBar"></span></div>
       <div class="nav-container">
         <a href="#" class="brand-logo" aria-label="VisionAssist Home">
           <svg class="brand-logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
@@ -40,7 +41,7 @@
             <li><a href="#features" class="nav-link">Features</a></li>
             <li><a href="#how-it-works" class="nav-link">How it Works</a></li>
             <li><a href="#contact" class="nav-link">Contact</a></li>
-            <li><button id="btnTryNav" class="btn-pill-accent">Try VisionAssist</button></li>
+            <li><button id="btnTryNav" class="btn-pill-accent" aria-label="Open the live camera view">Try VisionAssist</button></li>
           </ul>
         </nav>
       </div>
@@ -58,11 +59,8 @@
             VisionAssist doesn't just detect everything. It tells you what matters — with one clear, spoken message.
           </p>
           <div class="hero-cta-row">
-            <button id="btnTryHero" class="btn-pill-accent">Try VisionAssist &rarr;</button>
-            <button class="btn-ghost-dark"
-              onclick="document.getElementById('demo-section').scrollIntoView({behavior: 'smooth'})">
-              &#9654; See how it works
-            </button>
+            <button id="btnTryHero" class="btn-pill-accent">Try the live camera &rarr;</button>
+            <a class="hero-source-link" href="https://github.com/Adrit1py/Vision-Assist" target="_blank" rel="noopener">View source <span aria-hidden="true">↗</span></a>
           </div>
           <div class="hero-feature-triad">
             <div class="triad-item">
@@ -108,11 +106,9 @@
           <div class="hero-image-card">
             <img src="/assets/hero_person.png" alt="Person walking up stone outdoor stairs"
               onerror="this.src='/assets/stairs_feed.png'">
-            <div class="hero-handwritten-note">
-              Less noise.<br>
-              More guidance.<br>
-              A more independent you.
-              <span class="note-accent-line"></span>
+            <div class="hero-spoken-output">
+              <span class="hero-output-label">spoken output</span>
+              <strong id="heroSpokenCaption">Stairs ahead, approximately 2 metres.</strong>
             </div>
           </div>
         </div>
@@ -268,6 +264,25 @@
     <section id="how-it-works" class="section-pipeline">
       <div class="section-eyebrow">HOW IT WORKS</div>
       <h2 class="section-title">From camera to clarity.</h2>
+      <svg class="hardware-flow" viewBox="0 0 920 220" role="img" aria-labelledby="hardwareFlowTitle hardwareFlowDesc">
+        <title id="hardwareFlowTitle">Hardware-agnostic VisionAssist flow</title>
+        <desc id="hardwareFlowDesc">Webcam, phone, and glasses feed shared reasoning that produces spoken guidance.</desc>
+        <defs><marker id="hardwareArrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#E0A63D"></path></marker></defs>
+        <rect class="hardware-node" x="12" y="18" width="166" height="48" rx="5"></rect>
+        <rect class="hardware-node" x="12" y="86" width="166" height="48" rx="5"></rect>
+        <rect class="hardware-node" x="12" y="154" width="166" height="48" rx="5"></rect>
+        <text x="95" y="48" text-anchor="middle">Webcam</text>
+        <text x="95" y="116" text-anchor="middle">Phone</text>
+        <text x="95" y="184" text-anchor="middle">Glasses</text>
+        <path class="hardware-line" d="M178 42H330M178 110H330M178 178H330M330 42V178M330 110H410" marker-end="url(#hardwareArrow)"></path>
+        <rect class="hardware-node hardware-core" x="414" y="72" width="220" height="76" rx="6"></rect>
+        <text x="524" y="104" text-anchor="middle">Reasoning</text>
+        <text class="hardware-label" x="524" y="127" text-anchor="middle">context · risk · priority</text>
+        <path class="hardware-line" d="M634 110H752" marker-end="url(#hardwareArrow)"></path>
+        <rect class="hardware-node" x="756" y="72" width="152" height="76" rx="6"></rect>
+        <text x="832" y="104" text-anchor="middle">Speech</text>
+        <text class="hardware-label" x="832" y="127" text-anchor="middle">one clear cue</text>
+      </svg>
       <div class="pipeline-flow">
         <div class="pipeline-node">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
@@ -321,7 +336,7 @@
 
 
     <!-- Final CTA Banner -->
-    <section class="final-cta-bar">
+    <section id="contact" class="final-cta-bar">
       <div class="final-cta-statement">
         Less noise. More guidance. A more independent you.
       </div>
@@ -333,10 +348,13 @@
 
     <!-- Footer -->
     <footer class="site-footer">
-      <div>
+      <div class="footer-branding">
         <strong>VisionAssist</strong> &mdash; See the world through sound.
+        <span>Built for accessibility</span>
       </div>
-      <div style="display: flex; gap: 24px;">
+      <div class="footer-links">
+        <a href="https://github.com/Adrit1py/Vision-Assist" target="_blank" rel="noopener">Repository</a>
+        <a href="https://opensource.org/license/mit/" target="_blank" rel="noopener">MIT License</a>
         <a href="#features" class="nav-link">Features</a>
         <a href="#how-it-works" class="nav-link">How it Works</a>
         <a href="#contact" class="nav-link">Contact</a>
@@ -438,7 +456,7 @@
       <section class="app-stage">
         <!-- Camera Viewport Container -->
         <div class="camera-viewport">
-          <video id="videoFeed" playsinline autoplay muted style="display: none;"></video>
+          <video id="videoFeed" playsinline autoplay muted aria-label="Live camera preview" style="display: none;"></video>
           <canvas id="canvasOverlay" style="display: none;"></canvas>
           <img id="simulatedFeed" src="/assets/stairs_feed.png" alt="Stairs detection feed">
 
@@ -464,11 +482,11 @@
             </svg>
             <div class="readout-text-group">
               <div id="readoutMessage" class="readout-message">
-                Stairs ahead, approximately 2 metres.
+                Camera ready. Start VisionAssist to begin.
               </div>
               <div id="readoutMeta" class="readout-meta">
                 <span class="meta-risk-indicator">
-                  <span class="status-dot red"></span> Obstacle Awareness &middot; High Risk
+                  <span class="status-dot"></span> Obstacle Awareness &middot; Waiting for camera
                 </span>
               </div>
             </div>
@@ -483,6 +501,22 @@
             <div class="wave-bar"></div>
             <div class="wave-bar"></div>
           </div>
+        </div>
+
+        <div class="app-live-summary" aria-label="Live detection summary">
+          <div class="app-live-chips">
+            <span class="app-live-chip">Model <strong id="metricModel">Local</strong></span>
+            <span class="app-live-chip">Source <strong id="metricSource">Camera</strong></span>
+            <span class="app-live-chip">Objects <strong id="metricObjects">0</strong></span>
+          </div>
+          <div class="app-risk-row">
+            <span class="app-risk-label">Risk score</span>
+            <div id="appRiskMeter" class="app-risk-track" role="meter" aria-label="Current scene risk score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0 out of 100">
+              <span id="appRiskFill" class="app-risk-fill"></span>
+            </div>
+            <strong id="appRiskValue" class="app-risk-value">0 / 100</strong>
+          </div>
+          <span id="appResultAnnouncement" class="visually-hidden" aria-live="polite" aria-atomic="true"></span>
         </div>
 
         <!-- Five Mode Buttons -->
@@ -530,13 +564,13 @@
 
         <!-- Action Control Buttons -->
         <div class="app-action-row">
-          <button id="btnReplay" class="btn-action-control">
+          <button id="btnReplay" class="btn-action-control" aria-label="Speak the latest guidance">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
             </svg>
-            Replay
+            Speak
           </button>
-          <button id="btnCameraToggle" class="btn-action-control">
+          <button id="btnCameraToggle" class="btn-action-control" aria-label="Toggle camera capture">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
               <circle cx="12" cy="13" r="3" />
@@ -589,19 +623,19 @@
               <div class="status-row-label">
                 <span class="status-dot"></span> Camera
               </div>
-              <div id="statusValCamera" class="status-row-val">Active</div>
+              <div id="statusValCamera" class="status-row-val">Off</div>
             </div>
             <div class="status-row">
               <div class="status-row-label">
                 <span class="status-dot"></span> Processing
               </div>
-              <div id="statusValProcessing" class="status-row-val">Running</div>
+              <div id="statusValProcessing" class="status-row-val">Idle</div>
             </div>
             <div class="status-row">
               <div class="status-row-label">
                 <span class="status-dot"></span> Connection
               </div>
-              <div id="statusValConnection" class="status-row-val">Connected</div>
+              <div id="statusValConnection" class="status-row-val">Connecting</div>
             </div>
           </div>
         </div>
