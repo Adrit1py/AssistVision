@@ -340,19 +340,6 @@ VisonAssist/
 
 ---
 
-## 👥 Team & Hackathon Pitch
-
-<div align="center">
-
-| Member | Focus Area | Core Modules |
-| :--- | :--- | :--- |
-| **Adrit** | **Systems, Vision · OCR & Audio Infrastructure** | Core Pipeline, YOLOv8 Perception, Context Engine, Risk Engine, EasyOCR Engine, Audio Integration |
-| **Dipayan** | **UI / UX · Evaluation & Documentation** | Streamlit Dashboard, Scenario Assets, Test Automation, Demo Runbook |
-
-*Developed for the Open Innovation Hackathon · Manipal University Jaipur · 2026*
-
-</div>
-
 ### 🎤 The 30-Second Elevator Pitch
 > *"A camera can see hundreds of objects in a single glance — but a visually impaired user cannot process hundreds of audio notifications. Reading that list aloud is dangerous noise. VisionAssist converts visual information into prioritized, actionable acoustic guidance. Our MVP pairs a wearable smartphone with edge compute to detect hazards, read signage, estimate distance, assess risk, and speak only what matters. The architecture is hardware-independent: today's smartphone is tomorrow's smart glasses."*
 
