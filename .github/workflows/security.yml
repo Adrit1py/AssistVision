@@ -4,12 +4,10 @@ on:
   push:
     branches:
       - main
-      - abhinav
       - frontend
   pull_request:
     branches:
       - main
-      - abhinav
       - frontend
   schedule:
     # Run a weekly security scan every Sunday at midnight

@@ -2,8 +2,8 @@
 
 <div align="center">
 
-[![CI / Build & Test](https://github.com/abhinavv27/VisonAssist/actions/workflows/ci.yml/badge.svg)](https://github.com/abhinavv27/VisonAssist/actions/workflows/ci.yml)
-[![Security & SAST Audit](https://github.com/abhinavv27/VisonAssist/actions/workflows/security.yml/badge.svg)](https://github.com/abhinavv27/VisonAssist/actions/workflows/security.yml)
+[![CI / Build & Test](https://github.com/Adrit1py/AssistVision/actions/workflows/ci.yml/badge.svg)](https://github.com/Adrit1py/AssistVision/actions/workflows/ci.yml)
+[![Security & SAST Audit](https://github.com/Adrit1py/AssistVision/actions/workflows/security.yml/badge.svg)](https://github.com/Adrit1py/AssistVision/actions/workflows/security.yml)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%20%7C%203.14-blue.svg?logo=python&logoColor=white)](https://www.python.org/)
 [![Inference Latency](https://img.shields.io/badge/Latency-~35ms%20(Edge)-brightgreen.svg)]()
 [![Privacy](https://img.shields.io/badge/Privacy-100%25%20Offline%20Edge-orange.svg)]()
@@ -187,8 +187,8 @@ Calibration Result: 10/10 Passed (100.0%) | Benchmark Target: >= 80.0%
 ### 1. Installation & Environment Setup
 ```bash
 # Clone the repository
-git clone git@github.com:abhinavv27/VisonAssist.git
-cd VisonAssist
+git clone git@github.com:Adrit1py/AssistVision.git
+cd AssistVision
 
 # Create and activate virtual environment
 python -m venv .venv
@@ -346,8 +346,7 @@ VisonAssist/
 
 | Member | Focus Area | Core Modules |
 | :--- | :--- | :--- |
-| **Abhinav Chauhan** | **Lead · Systems Architecture & Integration** | Core Pipeline, Context Engine, Risk Engine, Priority Engine, CI/CD & Security |
-| **Adrit** | **Vision · OCR & Audio Infrastructure** | YOLOv8 Perception, EasyOCR Engine, Monocular Depth Math, Phone Audio Relay |
+| **Adrit** | **Systems, Vision · OCR & Audio Infrastructure** | Core Pipeline, YOLOv8 Perception, Context Engine, Risk Engine, EasyOCR Engine, Audio Integration |
 | **Dipayan** | **UI / UX · Evaluation & Documentation** | Streamlit Dashboard, Scenario Assets, Test Automation, Demo Runbook |
 
 *Developed for the Open Innovation Hackathon · Manipal University Jaipur · 2026*

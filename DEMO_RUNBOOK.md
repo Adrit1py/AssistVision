@@ -11,8 +11,7 @@ This runbook gives the exact timing, speech cues, physical actions, and software
 
 ### Team Live Stationing
 - **Test User (Walking with Smartphone)**: Wears the phone chest-mounted or holds it at chest height facing forward, wearing earphones.
-- **Abhinav (Lead Presenter)**: Speaks the pitch, controls narrative, and defends technical architecture during Q&A.
-- **Adrit (Edge Compute Operator)**: Monitors model throughput, GPU/CPU latency, and audio return on his laptop.
+- **Adrit (Lead Presenter & Edge Compute Operator)**: Speaks the pitch, controls the technical architecture, and monitors model throughput and audio output.
 - **Dipayan (Dashboard Operator & Prop Handler)**: Projects the Streamlit Dashboard on the big monitor and manages the test props.
 
 ---
@@ -29,7 +28,7 @@ This runbook gives the exact timing, speech cues, physical actions, and software
 ---
 
 ### Step 1: The Problem Hook (0:00 – 0:30)
-- **Presenter (Abhinav)**:
+- **Presenter (Adrit)**:
   > *"Judges, a camera can detect hundreds of objects in a single frame. But a visually impaired person cannot listen to a never-ending stream of object names: 'Person. Bottle. Chair. Desk. Door. Stairs.' That is not assistance — it is overwhelming noise.*  
   > *With VisionAssist, we built an Attention and Risk Engine that converts raw detection into a single, prioritized sentence: what is nearby, where it is, and how urgent it is."*
 - **Visual Action (Dipayan)**:
